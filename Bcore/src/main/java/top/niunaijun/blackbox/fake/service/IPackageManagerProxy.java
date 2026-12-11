@@ -38,6 +38,7 @@ import top.niunaijun.blackbox.utils.MethodParameterUtils;
 import top.niunaijun.blackbox.utils.Reflector;
 import top.niunaijun.blackbox.utils.Slog;
 import top.niunaijun.blackbox.utils.compat.BuildCompat;
+import top.niunaijun.blackbox.utils.compat.HostPermissionCompat;
 import top.niunaijun.blackbox.utils.compat.ParceledListSliceCompat;
 
 
@@ -262,12 +263,22 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             if (packageInfo != null) {
                 
                 if (packageInfo.requestedPermissions != null && packageInfo.requestedPermissionsFlags != null) {
-                    for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+                    PackageManager hostPm = BlackBoxCore.getPackageManager();
+                    String hostPkg = BlackBoxCore.getHostPkg();
+                    int len = Math.min(packageInfo.requestedPermissions.length, packageInfo.requestedPermissionsFlags.length);
+                    for (int i = 0; i < len; i++) {
                         String perm = packageInfo.requestedPermissions[i];
-                        if (perm != null && (perm.equals(android.Manifest.permission.RECORD_AUDIO)
-                                || perm.equals("android.permission.FOREGROUND_SERVICE_MICROPHONE")
-                                || perm.equals(android.Manifest.permission.MODIFY_AUDIO_SETTINGS)
-                                || perm.equals(android.Manifest.permission.CAPTURE_AUDIO_OUTPUT))) {
+                        if (perm == null) {
+                            continue;
+                        }
+                        boolean granted = HostPermissionCompat.isSpecialHostPermissionGranted(perm);
+                        if (!granted && hostPm != null && hostPkg != null) {
+                            try {
+                                granted = hostPm.checkPermission(perm, hostPkg) == PackageManager.PERMISSION_GRANTED;
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                        if (granted) {
                             packageInfo.requestedPermissionsFlags[i] |= PackageInfo.REQUESTED_PERMISSION_GRANTED;
                         }
                     }
@@ -632,26 +643,17 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             String permission = (String) args[0];
             String packageName = (String) args[1];
-            
-            
-            if (isAudioPermission(permission)) {
-                Slog.d(TAG, "SimpleAudioPermissionHook: Granting audio permission: " + permission + " to " + packageName);
-                return PackageManager.PERMISSION_GRANTED;
-            }
 
-            
-            if (isStorageOrMediaPermission(permission)) {
-                Slog.d(TAG, "SimpleAudioPermissionHook: Granting storage/media permission: " + permission + " to " + packageName);
+            if (HostPermissionCompat.isSpecialHostPermissionGranted(permission)) {
                 return PackageManager.PERMISSION_GRANTED;
             }
-            
-            
             if (isNotificationOrXiaomiPermission(permission)) {
                 Slog.d(TAG, "SimpleAudioPermissionHook: Granting notification/Xiaomi permission: " + permission + " to " + packageName);
                 return PackageManager.PERMISSION_GRANTED;
             }
-            
-            
+            if (packageName != null && BlackBoxCore.get().isInstalled(packageName, BlackBoxCore.getUserId())) {
+                args[1] = BlackBoxCore.getHostPkg();
+            }
             return method.invoke(who, args);
         }
     }
@@ -662,26 +664,17 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             String permission = (String) args[0];
             String packageName = (String) args[1];
-            
-            
-            if (isAudioPermission(permission)) {
-                Slog.d(TAG, "CheckSelfPermission: Granting audio permission: " + permission + " to " + packageName);
-                return PackageManager.PERMISSION_GRANTED;
-            }
 
-            
-            if (isStorageOrMediaPermission(permission)) {
-                Slog.d(TAG, "CheckSelfPermission: Granting storage/media permission: " + permission + " to " + packageName);
+            if (HostPermissionCompat.isSpecialHostPermissionGranted(permission)) {
                 return PackageManager.PERMISSION_GRANTED;
             }
-            
-            
             if (isNotificationOrXiaomiPermission(permission)) {
                 Slog.d(TAG, "CheckSelfPermission: Granting notification/Xiaomi permission: " + permission + " to " + packageName);
                 return PackageManager.PERMISSION_GRANTED;
             }
-            
-            
+            if (packageName != null && BlackBoxCore.get().isInstalled(packageName, BlackBoxCore.getUserId())) {
+                args[1] = BlackBoxCore.getHostPkg();
+            }
             return method.invoke(who, args);
         }
     }
@@ -692,26 +685,17 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             String permission = (String) args[0];
             String packageName = (String) args[1];
-            
-            
-            if (isAudioPermission(permission)) {
-                Slog.d(TAG, "ShouldShowRequestPermissionRationale: Not showing rationale for audio permission: " + permission);
-                return false;
-            }
 
-            
-            if (isStorageOrMediaPermission(permission)) {
-                Slog.d(TAG, "ShouldShowRequestPermissionRationale: Not showing rationale for storage/media permission: " + permission);
+            if (HostPermissionCompat.isSpecialHostPermissionGranted(permission)) {
                 return false;
             }
-            
-            
             if (isNotificationOrXiaomiPermission(permission)) {
                 Slog.d(TAG, "ShouldShowRequestPermissionRationale: Not showing rationale for notification/Xiaomi permission: " + permission);
                 return false;
             }
-            
-            
+            if (packageName != null && BlackBoxCore.get().isInstalled(packageName, BlackBoxCore.getUserId())) {
+                args[1] = BlackBoxCore.getHostPkg();
+            }
             return method.invoke(who, args);
         }
     }
@@ -743,52 +727,6 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         }
     }
 
-    
-    private static boolean isStorageOrMediaPermission(String permission) {
-        if (permission == null) return false;
-        
-        if (permission.equals(android.Manifest.permission.READ_EXTERNAL_STORAGE)
-                || permission.equals(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-            return true;
-        }
-        
-        if (permission.equals(android.Manifest.permission.READ_MEDIA_AUDIO)
-                || permission.equals(android.Manifest.permission.READ_MEDIA_VIDEO)
-                || permission.equals(android.Manifest.permission.READ_MEDIA_IMAGES)
-                || permission.equals("android.permission.READ_MEDIA_VISUAL")
-                || permission.equals("android.permission.READ_MEDIA_AURAL")
-                || permission.equals(android.Manifest.permission.ACCESS_MEDIA_LOCATION)) {
-            return true;
-        }
-        
-        if (permission.equals("android.permission.READ_MEDIA_AUDIO_USER_SELECTED")
-                || permission.equals("android.permission.READ_MEDIA_VIDEO_USER_SELECTED")
-                || permission.equals("android.permission.READ_MEDIA_IMAGES_USER_SELECTED")
-                || permission.equals("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")
-                || permission.equals("android.permission.READ_MEDIA_AURAL_USER_SELECTED")) {
-            return true;
-        }
-        return false;
-    }
-
-    
-    private static boolean isAudioPermission(String permission) {
-        if (permission == null) return false;
-        return permission.equals(android.Manifest.permission.RECORD_AUDIO)
-                || permission.equals(android.Manifest.permission.CAPTURE_AUDIO_OUTPUT)
-                || permission.equals(android.Manifest.permission.MODIFY_AUDIO_SETTINGS)
-                || permission.equals("android.permission.FOREGROUND_SERVICE_MICROPHONE")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_CAMERA")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_LOCATION")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_HEALTH")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_DATA_SYNC")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_SPECIAL_USE")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_PHONE_CALL")
-                || permission.equals("android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE");
-    }
-    
     
     private static boolean isNotificationOrXiaomiPermission(String permission) {
         if (permission == null) return false;

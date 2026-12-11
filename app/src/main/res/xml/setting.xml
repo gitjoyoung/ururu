@@ -25,6 +25,11 @@
             android:summary="@string/jump_gms"
             android:title="@string/gms_manager" />
 
+        <Preference
+            android:key="clone_permissions"
+            android:summary="@string/clone_permissions_summary"
+            android:title="@string/clone_permissions_title" />
+
         <SwitchPreferenceCompat
             app:key="root_hide"
             app:title="@string/hide_root" />

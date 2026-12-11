@@ -1,8 +1,16 @@
 package app.ururu.view.setting
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -16,10 +24,24 @@ import app.ururu.view.gms.GmsManagerActivity
 
 class SettingFragment : PreferenceFragmentCompat() {
 
+    private val requestClonePermissionsLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .edit()
+                .putBoolean(KEY_CLONE_PERMISSIONS_REQUESTED, true)
+                .apply()
+            updateClonePermissionsSummary()
+            val missing = getMissingClonePermissions()
+            if (missing.isNotEmpty() && missing.none { shouldShowRequestPermissionRationale(it) }) {
+                openAppPermissionSettings()
+            }
+        }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.setting, rootKey)
 
         initGms()
+        initClonePermissions()
 
         initDarkMode()
 
@@ -160,6 +182,98 @@ class SettingFragment : PreferenceFragmentCompat() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        updateClonePermissionsSummary()
+    }
+
+    private fun initClonePermissions() {
+        val pref = findPreference<Preference>("clone_permissions") ?: return
+        updateClonePermissionsSummary()
+        pref.setOnPreferenceClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.clone_permissions_dialog_title)
+                .setMessage(R.string.clone_permissions_dialog_message)
+                .setPositiveButton(R.string.clone_permissions_grant_now) { _, _ ->
+                    val missing = getMissingClonePermissions()
+                    val alreadyRequested = PreferenceManager
+                        .getDefaultSharedPreferences(requireContext())
+                        .getBoolean(KEY_CLONE_PERMISSIONS_REQUESTED, false)
+                    val permanentlyDenied = alreadyRequested &&
+                        missing.none { shouldShowRequestPermissionRationale(it) }
+                    if (missing.isEmpty() || permanentlyDenied) {
+                        openAppPermissionSettings()
+                    } else {
+                        requestClonePermissionsLauncher.launch(missing.toTypedArray())
+                    }
+                }
+                .setNegativeButton(R.string.clone_permissions_open_settings) { _, _ ->
+                    openAppPermissionSettings()
+                }
+                .setNeutralButton(R.string.cancel, null)
+                .show()
+            true
+        }
+    }
+
+    private fun getCloneRuntimePermissions(): List<String> {
+        val permissions = mutableListOf(
+            Manifest.permission.CAMERA,
+            Manifest.permission.RECORD_AUDIO,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.WRITE_CONTACTS,
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_CALL_LOG
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permissions.add(Manifest.permission.BLUETOOTH_CONNECT)
+            permissions.add(Manifest.permission.BLUETOOTH_SCAN)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+            permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
+            permissions.add(Manifest.permission.READ_MEDIA_VIDEO)
+            permissions.add(Manifest.permission.READ_MEDIA_AUDIO)
+        } else {
+            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        return permissions
+    }
+
+    private fun getMissingClonePermissions(): List<String> {
+        val ctx = requireContext()
+        return getCloneRuntimePermissions().filter {
+            ContextCompat.checkSelfPermission(ctx, it) != PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    private fun updateClonePermissionsSummary() {
+        val pref = findPreference<Preference>("clone_permissions") ?: return
+        val allPermissions = getCloneRuntimePermissions()
+        val missingCount = getMissingClonePermissions().size
+        val grantedCount = allPermissions.size - missingCount
+        pref.summary = if (missingCount == 0) {
+            getString(R.string.clone_permissions_all_granted)
+        } else {
+            getString(
+                R.string.clone_permissions_summary_status,
+                grantedCount,
+                allPermissions.size,
+                missingCount
+            )
+        }
+    }
+
+    private fun openAppPermissionSettings() {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", requireContext().packageName, null)
+        )
+        startActivity(intent)
+    }
+
     private fun initGms() {
         val gmsManagerPreference: Preference = (findPreference("gms_manager")!!)
 
@@ -195,5 +309,9 @@ class SettingFragment : PreferenceFragmentCompat() {
             toast(R.string.restart_module)
             return@setOnPreferenceChangeListener true
         }
+    }
+
+    companion object {
+        private const val KEY_CLONE_PERMISSIONS_REQUESTED = "clone_permissions_requested"
     }
 }
