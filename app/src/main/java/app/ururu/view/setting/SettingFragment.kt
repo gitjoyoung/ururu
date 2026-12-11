@@ -196,12 +196,7 @@ class SettingFragment : PreferenceFragmentCompat() {
                 .setMessage(R.string.clone_permissions_dialog_message)
                 .setPositiveButton(R.string.clone_permissions_grant_now) { _, _ ->
                     val missing = getMissingClonePermissions()
-                    val alreadyRequested = PreferenceManager
-                        .getDefaultSharedPreferences(requireContext())
-                        .getBoolean(KEY_CLONE_PERMISSIONS_REQUESTED, false)
-                    val permanentlyDenied = alreadyRequested &&
-                        missing.none { shouldShowRequestPermissionRationale(it) }
-                    if (missing.isEmpty() || permanentlyDenied) {
+                    if (missing.isEmpty()) {
                         openAppPermissionSettings()
                     } else {
                         requestClonePermissionsLauncher.launch(missing.toTypedArray())

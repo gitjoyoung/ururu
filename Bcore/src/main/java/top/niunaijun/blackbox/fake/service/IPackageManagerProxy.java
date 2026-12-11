@@ -658,6 +658,27 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         }
     }
 
+    @ProxyMethod("checkUidPermission")
+    public static class CheckUidPermission extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            String permission = (String) args[0];
+            if (HostPermissionCompat.isSpecialHostPermissionGranted(permission)) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
+            if (isNotificationOrXiaomiPermission(permission)) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
+            if (args != null && args.length >= 2 && args[1] instanceof Integer) {
+                int uid = (int) args[1];
+                if (uid >= android.os.Process.FIRST_APPLICATION_UID) {
+                    args[1] = BlackBoxCore.getHostUid();
+                }
+            }
+            return method.invoke(who, args);
+        }
+    }
+
     @ProxyMethod("checkSelfPermission")
     public static class CheckSelfPermission extends MethodHook {
         @Override

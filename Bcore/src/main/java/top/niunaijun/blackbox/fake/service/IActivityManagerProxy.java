@@ -920,7 +920,14 @@ public class IActivityManagerProxy extends ClassInvocationStub {
     public static class checkPermission extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            MethodParameterUtils.replaceLastUid(args);
+            if (args != null && args.length >= 3 && args[2] instanceof Integer) {
+                int uid = (int) args[2];
+                if (uid >= android.os.Process.FIRST_APPLICATION_UID) {
+                    args[2] = BlackBoxCore.getHostUid();
+                }
+            } else {
+                MethodParameterUtils.replaceLastUid(args);
+            }
             String permission = (String) args[0];
             if (Manifest.permission.ACCOUNT_MANAGER.equals(permission)
                     || Manifest.permission.SEND_SMS.equals(permission)) {
