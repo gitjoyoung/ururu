@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import top.niunaijun.blackbox.utils.MethodParameterUtils;
+import top.niunaijun.blackbox.utils.Slog;
 
 
 public abstract class ClassInvocationStub implements InvocationHandler, IInjectHook {
@@ -118,7 +119,20 @@ public abstract class ClassInvocationStub implements InvocationHandler, IInjectH
             try {
                 return method.invoke(mBase, args);
             } catch (Throwable e) {
-                throw e.getCause();
+                Throwable cause = e.getCause() != null ? e.getCause() : e;
+                if (cause instanceof SecurityException
+                        && cause.getMessage() != null
+                        && cause.getMessage().contains("does not belong to")) {
+                    Slog.w(TAG, "Retrying unhooked call with host pkg: "
+                            + method.getDeclaringClass().getSimpleName() + "." + method.getName());
+                    MethodParameterUtils.replaceAllAppPkg(args);
+                    try {
+                        return method.invoke(mBase, args);
+                    } catch (Throwable retryEx) {
+                        throw retryEx.getCause() != null ? retryEx.getCause() : retryEx;
+                    }
+                }
+                throw cause;
             }
         }
 
