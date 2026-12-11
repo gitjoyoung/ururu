@@ -2,6 +2,16 @@
 
 하나의 안드로이드 기기에서 앱을 여러 공간에 추가하고, 공간마다 별도의 앱 데이터와 계정을 사용하는 개인용 앱입니다.
 
+## 다운로드 및 설치
+
+안드로이드 기기에서 아래 APK를 내려받아 바로 설치할 수 있습니다.
+
+- **최신 릴리스 페이지**: [GitHub Releases (v4.7.1)](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.1)
+- **범용 APK 다운로드 (권장, 약 3.2 MB)**: [ururu-universal-release.apk](https://github.com/gitjoyoung/ururu/releases/download/v4.7.1/ururu-universal-release.apk)
+- **ARM64 전용 APK 다운로드 (약 3.1 MB)**: [ururu-arm64-v8a-release.apk](https://github.com/gitjoyoung/ururu/releases/download/v4.7.1/ururu-arm64-v8a-release.apk)
+
+> 기기에서 브라우저로 APK를 연 뒤 **"출처를 알 수 없는 앱 설치"**를 허용하면 설치됩니다. (대부분의 최신 안드로이드 폰은 `ururu-arm64-v8a-release.apk` 또는 `ururu-universal-release.apk` 모두 동작합니다.)
+
 ## 사용 방법
 
 1. 우르르를 실행하고 앱 목록에 필요한 권한을 허용합니다.
@@ -14,13 +24,13 @@
 
 ## 빌드
 
-JDK 21, Android SDK 37, NDK 30.0.16248370이 필요합니다. Gradle Wrapper로 디버그 APK를 빌드합니다.
+JDK 21, Android SDK 37, NDK 30.0.16248370이 필요합니다. Gradle Wrapper로 APK를 빌드합니다.
 
 ```sh
-./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
-APK는 `app/build/outputs/apk/debug/`에 생성됩니다. 범용 APK에는 ARM64와 ARMv7 라이브러리가 포함됩니다.
+릴리스 APK는 `app/build/outputs/apk/release/`에, 디버그 APK(`./gradlew :app:assembleDebug`)는 `app/build/outputs/apk/debug/`에 생성됩니다. 범용 APK에는 ARM64와 ARMv7 라이브러리가 포함됩니다.
 
 ## 기반 코드
 
