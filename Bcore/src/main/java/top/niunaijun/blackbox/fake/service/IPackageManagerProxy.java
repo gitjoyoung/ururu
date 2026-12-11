@@ -247,16 +247,13 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             
             
             if ("com.android.vending".equals(packageName)) {
-                PackageInfo fake = createFakeGooglePlayServicesPackageInfo();
-                // Privacy-first (OG): by default keep Play Store fully fake.
-                // If needed for compatibility, allow an explicit opt-in fallback.
-                if (shouldAttachSigningInfo(flags) && isHostSigningFallbackEnabled()) {
+                if (isHostSigningFallbackEnabled()) {
                     PackageInfo real = tryGetRealHostPackageInfo(who, method, args);
                     if (real != null) {
-                        attachSigningInfo(fake, real);
+                        return real;
                     }
                 }
-                return fake;
+                return createFakeGooglePlayServicesPackageInfo();
             }
             
             PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, flags, BlackBoxCore.getUserId());
@@ -308,10 +305,10 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 }
                 String prefsName = context.getPackageName() + "_preferences";
                 return context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
-                        .getBoolean("host_signing_fallback", false);
+                        .getBoolean("host_signing_fallback", true);
             } catch (Throwable ignored) {
             }
-            return false;
+            return true;
         }
 
         private PackageInfo tryGetRealHostPackageInfo(Object who, Method method, Object[] args) {

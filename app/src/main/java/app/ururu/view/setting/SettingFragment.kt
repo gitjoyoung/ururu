@@ -76,7 +76,7 @@ class SettingFragment : PreferenceFragmentCompat() {
         // Ensure UI reflects persisted value.
         try {
             val sp = PreferenceManager.getDefaultSharedPreferences(requireContext())
-            pref.isChecked = sp.getBoolean(pref.key, false)
+            pref.isChecked = sp.getBoolean(pref.key, true)
         } catch (_: Exception) {
         }
 
@@ -196,10 +196,12 @@ class SettingFragment : PreferenceFragmentCompat() {
                 .setMessage(R.string.clone_permissions_dialog_message)
                 .setPositiveButton(R.string.clone_permissions_grant_now) { _, _ ->
                     val missing = getMissingClonePermissions()
-                    if (missing.isEmpty()) {
-                        openAppPermissionSettings()
-                    } else {
+                    if (missing.isNotEmpty()) {
                         requestClonePermissionsLauncher.launch(missing.toTypedArray())
+                    } else if (!hasAllFilesAccess()) {
+                        openAllFilesAccessSettings()
+                    } else {
+                        openAppPermissionSettings()
                     }
                 }
                 .setNegativeButton(R.string.clone_permissions_open_settings) { _, _ ->
@@ -257,6 +259,31 @@ class SettingFragment : PreferenceFragmentCompat() {
                 allPermissions.size,
                 missingCount
             )
+        }
+    }
+
+    private fun hasAllFilesAccess(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
+            android.os.Environment.isExternalStorageManager()
+    }
+
+    private fun openAllFilesAccessSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            openAppPermissionSettings()
+            return
+        }
+        try {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.fromParts("package", requireContext().packageName, null)
+            )
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            } catch (_: Exception) {
+                openAppPermissionSettings()
+            }
         }
     }
 

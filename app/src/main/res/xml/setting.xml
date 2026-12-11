@@ -44,7 +44,7 @@
             app:title="@string/disable_flag_secure" />
 
         <SwitchPreferenceCompat
-            app:defaultValue="false"
+            app:defaultValue="true"
             app:key="host_signing_fallback"
             app:summary="@string/host_signing_fallback_summary"
             app:title="@string/host_signing_fallback_title" />
