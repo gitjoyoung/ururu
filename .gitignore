@@ -42,6 +42,7 @@ inspiration/
 # Markdown notes and local instructions
 *.md
 !README.md
+!GUIDE.md
 
 # Local test artifacts / personal files
 BlacksBlackBox.png
