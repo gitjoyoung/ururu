@@ -1,0 +1,110 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+base {
+    archivesName = "ururu"
+}
+
+android {
+
+    namespace 'app.ururu'
+    compileSdk rootProject.ext.compileSdkVersion
+    ndkVersion = "30.0.16248370"
+    defaultConfig {
+        applicationId "app.ururu"
+        minSdk rootProject.ext.minSdk
+        targetSdk rootProject.ext.targetSdkVersion
+        versionCode rootProject.ext.versionCode
+        versionName rootProject.ext.versionName
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        splits {
+            abi {
+                enable true
+                reset()
+                
+                include 'armeabi-v7a', "arm64-v8a"
+                universalApk true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    buildFeatures {
+        viewBinding true
+    }
+    sourceSets {
+        main {
+            assets.srcDir("build/generated/blackboxGalleryAssets")
+        }
+    }
+
+}
+
+def blackBoxGalleryAssetsDir = layout.buildDirectory.dir("generated/blackboxGalleryAssets")
+
+tasks.register("copyBlackBoxGuestGalleryApk", Copy) {
+    dependsOn(":blackbox-gallery-stub:assembleRelease")
+    from("$rootDir/blackbox-gallery-stub/build/outputs/apk/release") {
+        include("blackbox-gallery-stub-release.apk")
+        rename { "blackbox-gallery-stub.apk" }
+    }
+    into(blackBoxGalleryAssetsDir)
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyBlackBoxGuestGalleryApk")
+}
+
+dependencies {
+    implementation fileTree(dir: "libs", include: ["*.jar", "*.aar"])
+    implementation project(':Bcore')
+
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.constraintlayout
+    implementation libs.core.ktx
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+    androidTestImplementation "androidx.test:core:1.7.0"
+
+    implementation "androidx.preference:preference-ktx:1.2.1"
+    
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1"
+    implementation "androidx.lifecycle:lifecycle-livedata-ktx:2.11.1"
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.11.1"
+
+    
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'com.gitee.cbfg5210:RVAdapter:0.3.7'
+
+    
+    
+    
+    
+    
+    implementation 'com.afollestad.material-dialogs:core:3.3.0'
+    implementation 'com.afollestad.material-dialogs:input:3.3.0'
+
+
+
+
+
+    
+    implementation 'androidx.work:work-runtime:2.12.0'
+
+}
