@@ -6,14 +6,15 @@
 
 안드로이드 기기에서 아래 APK를 내려받아 바로 설치할 수 있습니다.
 
-- **릴리스 페이지**: [v4.7.1 릴리스 바로가기](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.1)
-- **범용 APK (권장, 약 3.2 MB)**: [ururu-universal-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.1/ururu-universal-release.apk)
-- **ARM64 전용 APK (약 3.1 MB)**: [ururu-arm64-v8a-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.1/ururu-arm64-v8a-release.apk)
+- **릴리스 페이지**: [v4.7.2 릴리스 바로가기](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.2)
+- **범용 APK (권장, 약 3.2 MB)**: [ururu-universal-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.2/ururu-universal-release.apk)
+- **ARM64 전용 APK (약 3.1 MB)**: [ururu-arm64-v8a-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.2/ururu-arm64-v8a-release.apk)
 
 ### 빠른 설치 순서
-1. 휴대폰 브라우저에서 위 APK 링크를 눌러 파일을 내려받습니다.
+1. 휴대폰 브라우저에서 위 APK 링크를 눌러 파일을 내려받습니다. (기존 `v4.7.1` 이하 버전이 설치되어 있다면 삭제 후 설치하세요.)
 2. 내려받은 파일을 열면 나오는 **출처를 알 수 없는 앱 설치** 안내에서 설치를 허용합니다.
 3. 우르르를 처음 실행할 때 요청하는 **모든 파일 접근 권한**을 허용합니다.
+4. 카메라·마이크·위치·연락처·알림 등을 복제 앱에서 쓰려면 **⋮ → 설정 → 복제 앱 권한 설정**에서 권한을 허용합니다.
 
 자세한 사용법은 **[우르르 사용 가이드](GUIDE.md)** 를 참고하세요.
 
@@ -24,6 +25,7 @@
 - **개별 관리 및 홈 바로가기**: 복제본·공간 이름 변경, 홈 화면 바로가기 생성, 데이터 초기화, 개별 삭제를 지원합니다.
 - **절전·얼리기**: 앱에서 나갈 때 자동으로 멈추는 **자동 얼리기**와 실행 중 화면에서 바로 끄는 **바로 얼리기 버튼**을 제공합니다.
 - **선택적 구글 서비스(GMS)**: 구글 로그인이 필요한 공간에만 구글 서비스를 켜고 끌 수 있습니다.
+- **복제 앱 권한 통합 관리**: 우르르가 허용받은 카메라·마이크·위치·연락처·알림·미디어 권한을 복제 앱에서도 그대로 이어받아 사용할 수 있습니다.
 
 ## 사용 요약
 
@@ -43,6 +45,7 @@ JDK 21, Android SDK 37, NDK 30.0.16248370이 필요합니다. Gradle 래퍼로 A
 ```
 
 - 릴리스 APK 출력 경로: `app/build/outputs/apk/release/` (`universal`, `arm64-v8a`, `armeabi-v7a`)
+- 릴리스 서명: 프로젝트 루트에 `keystore.properties`가 있으면 해당 키스토어로 서명하고, 없으면 `debug` 키로 폴백합니다.
 - 디버그 APK 빌드: `./gradlew :app:assembleDebug` (`app/build/outputs/apk/debug/`)
 
 ## 기반 코드 및 라이선스
