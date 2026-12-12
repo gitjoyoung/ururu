@@ -6,17 +6,25 @@
 
 안드로이드 기기에서 아래 APK를 내려받아 바로 설치할 수 있습니다.
 
-- **릴리스 페이지**: [v4.7.5 릴리스 바로가기](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.5)
-- **범용 APK (권장, 약 3.2 MB)**: [ururu-universal-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.5/ururu-universal-release.apk)
-- **ARM64 전용 APK (약 3.1 MB)**: [ururu-arm64-v8a-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.5/ururu-arm64-v8a-release.apk)
+- **릴리스 페이지**: [v4.7.6 릴리스 바로가기](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.6)
+- **범용 APK (권장, 약 3.2 MB)**: [ururu-universal-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.6/ururu-universal-release.apk)
+- **ARM64 전용 APK (약 3.1 MB)**: [ururu-arm64-v8a-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.6/ururu-arm64-v8a-release.apk)
+- [32비트 ARM 전용 APK 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.6/ururu-armeabi-v7a-release.apk)
+
+> **업데이트 전 확인**  이 저장소의 v4.7.5를 사용 중이라면 기존 앱 위에 설치하세요. v4.7.1 이하이거나 서명이 다르면 업데이트가 거부될 수 있습니다. 우르르를 삭제하면 복제 앱 데이터도 지워지므로 필요한 데이터를 먼저 보관하세요.
 
 ### 빠른 설치 순서
-1. 휴대폰 브라우저에서 위 APK 링크를 눌러 파일을 내려받습니다. (기존 `v4.7.1` 이하 버전이 설치되어 있다면 삭제 후 설치하세요.)
+1. 휴대폰 브라우저에서 위 APK 링크를 눌러 파일을 내려받습니다.
 2. 내려받은 파일을 열면 나오는 **출처를 알 수 없는 앱 설치** 안내에서 설치를 허용합니다.
 3. 우르르를 처음 실행할 때 요청하는 **모든 파일 접근 권한**을 허용합니다.
 4. 카메라·마이크·위치·연락처·알림 등을 복제 앱에서 쓰려면 **⋮ → 설정 → 복제 앱 권한 설정**에서 권한을 허용합니다.
 
 자세한 사용법은 **[우르르 사용 가이드](GUIDE.md)** 를 참고하세요.
+
+## v4.7.6 변경 사항
+
+- 같은 앱을 여러 공간에서 사용할 때 한쪽을 종료하면 다른 공간의 실행 기록까지 지워지는 문제를 수정했습니다.
+- 복제 앱을 다시 열 때 기존 프로세스의 연결 상태를 확인합니다. 초기화가 실패하면 남은 기록을 정리해 다음 실행이 멈추는 문제를 줄였습니다.
 
 ## 주요 기능
 

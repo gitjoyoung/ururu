@@ -6,8 +6,10 @@
 
 ## 1. 다운로드 및 설치
 
-1. 휴대폰 브라우저에서 [v4.7.5 릴리스 페이지](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.5)를 엽니다. (기존 `v4.7.1` 이하 버전이 설치되어 있다면 삭제 후 설치하세요.)
-2. **ururu-universal-release.apk** (범용, 권장) 또는 **ururu-arm64-v8a-release.apk** (최신 ARM64 기기용)를 내려받습니다.
+> **업데이트 전 확인**  이 저장소의 v4.7.5를 사용 중이라면 기존 앱 위에 설치하세요. v4.7.1 이하이거나 서명이 다르면 업데이트가 거부될 수 있습니다. 우르르를 삭제하면 복제 앱 데이터도 지워지므로 필요한 데이터를 먼저 보관하세요.
+
+1. 휴대폰 브라우저에서 [v4.7.6 릴리스 페이지](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.6)를 엽니다.
+2. [범용 APK](https://github.com/gitjoyoung/ururu/releases/download/v4.7.6/ururu-universal-release.apk)를 내려받습니다. 기기에 따라 ARM64 또는 32비트 ARM 전용 APK도 선택할 수 있습니다.
 3. 알림창 또는 파일 앱에서 내려받은 `.apk` 파일을 누릅니다.
 4. **"보안상 이 경로를 통해 알 수 없는 앱을 설치할 수 없습니다"** 안내가 나오면 **설정 → 이 출처 허용**을 켠 뒤 설치를 진행합니다.
 
