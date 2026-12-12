@@ -1,16 +1,9 @@
 package app.ururu.view.setting
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -19,6 +12,7 @@ import top.niunaijun.blackbox.BlackBoxCore
 import app.ururu.R
 import app.ururu.app.AppFreezeManager
 import app.ururu.app.AppManager
+import app.ururu.util.ClonePermissionHelper
 import app.ururu.util.toast
 import app.ururu.view.gms.GmsManagerActivity
 
@@ -31,9 +25,9 @@ class SettingFragment : PreferenceFragmentCompat() {
                 .putBoolean(KEY_CLONE_PERMISSIONS_REQUESTED, true)
                 .apply()
             updateClonePermissionsSummary()
-            val missing = getMissingClonePermissions()
+            val missing = ClonePermissionHelper.getMissingClonePermissions(requireContext())
             if (missing.isNotEmpty() && missing.none { shouldShowRequestPermissionRationale(it) }) {
-                openAppPermissionSettings()
+                ClonePermissionHelper.openAppPermissionSettings(requireContext())
             }
         }
 
@@ -195,17 +189,17 @@ class SettingFragment : PreferenceFragmentCompat() {
                 .setTitle(R.string.clone_permissions_dialog_title)
                 .setMessage(R.string.clone_permissions_dialog_message)
                 .setPositiveButton(R.string.clone_permissions_grant_now) { _, _ ->
-                    val missing = getMissingClonePermissions()
+                    val missing = ClonePermissionHelper.getMissingClonePermissions(requireContext())
                     if (missing.isNotEmpty()) {
                         requestClonePermissionsLauncher.launch(missing.toTypedArray())
-                    } else if (!hasAllFilesAccess()) {
-                        openAllFilesAccessSettings()
+                    } else if (!ClonePermissionHelper.hasAllFilesAccess()) {
+                        ClonePermissionHelper.openAllFilesAccessSettings(requireContext())
                     } else {
-                        openAppPermissionSettings()
+                        ClonePermissionHelper.openAppPermissionSettings(requireContext())
                     }
                 }
                 .setNegativeButton(R.string.clone_permissions_open_settings) { _, _ ->
-                    openAppPermissionSettings()
+                    ClonePermissionHelper.openAppPermissionSettings(requireContext())
                 }
                 .setNeutralButton(R.string.cancel, null)
                 .show()
@@ -213,42 +207,10 @@ class SettingFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun getCloneRuntimePermissions(): List<String> {
-        val permissions = mutableListOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.WRITE_CONTACTS,
-            Manifest.permission.READ_PHONE_STATE
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permissions.add(Manifest.permission.BLUETOOTH_CONNECT)
-            permissions.add(Manifest.permission.BLUETOOTH_SCAN)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
-            permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
-            permissions.add(Manifest.permission.READ_MEDIA_VIDEO)
-            permissions.add(Manifest.permission.READ_MEDIA_AUDIO)
-        } else {
-            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-        return permissions
-    }
-
-    private fun getMissingClonePermissions(): List<String> {
-        val ctx = requireContext()
-        return getCloneRuntimePermissions().filter {
-            ContextCompat.checkSelfPermission(ctx, it) != PackageManager.PERMISSION_GRANTED
-        }
-    }
-
     private fun updateClonePermissionsSummary() {
         val pref = findPreference<Preference>("clone_permissions") ?: return
-        val allPermissions = getCloneRuntimePermissions()
-        val missingCount = getMissingClonePermissions().size
+        val allPermissions = ClonePermissionHelper.getCloneRuntimePermissions()
+        val missingCount = ClonePermissionHelper.getMissingClonePermissions(requireContext()).size
         val grantedCount = allPermissions.size - missingCount
         pref.summary = if (missingCount == 0) {
             getString(R.string.clone_permissions_all_granted)
@@ -260,39 +222,6 @@ class SettingFragment : PreferenceFragmentCompat() {
                 missingCount
             )
         }
-    }
-
-    private fun hasAllFilesAccess(): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
-            android.os.Environment.isExternalStorageManager()
-    }
-
-    private fun openAllFilesAccessSettings() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            openAppPermissionSettings()
-            return
-        }
-        try {
-            val intent = Intent(
-                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                Uri.fromParts("package", requireContext().packageName, null)
-            )
-            startActivity(intent)
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-            } catch (_: Exception) {
-                openAppPermissionSettings()
-            }
-        }
-    }
-
-    private fun openAppPermissionSettings() {
-        val intent = Intent(
-            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.fromParts("package", requireContext().packageName, null)
-        )
-        startActivity(intent)
     }
 
     private fun initGms() {

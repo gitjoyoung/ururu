@@ -166,6 +166,8 @@ class MainActivity : LoadingActivity() {
                 if (!android.os.Environment.isExternalStorageManager()) {
                     Log.w(TAG, "MANAGE_EXTERNAL_STORAGE permission not granted")
                     showStoragePermissionDialog()
+                } else {
+                    maybePromptInitialClonePermissions()
                 }
             } else {
                 
@@ -183,6 +185,8 @@ class MainActivity : LoadingActivity() {
                             "Storage permissions not granted on Android ${android.os.Build.VERSION.SDK_INT}"
                     )
                     requestLegacyStoragePermission()
+                } else {
+                    maybePromptInitialClonePermissions()
                 }
             }
         } catch (e: Exception) {
@@ -221,6 +225,7 @@ class MainActivity : LoadingActivity() {
             } else {
                 Log.w(TAG, "Storage permissions denied")
             }
+            maybePromptInitialClonePermissions()
         }
     }
 
@@ -271,6 +276,7 @@ class MainActivity : LoadingActivity() {
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                         if (android.os.Environment.isExternalStorageManager()) {
                             Log.d(TAG, "Storage permission granted!")
+                            maybePromptInitialClonePermissions()
                         } else {
                             Log.w(TAG, "Storage permission still not granted")
                         }
@@ -279,6 +285,29 @@ class MainActivity : LoadingActivity() {
                     Log.e(TAG, "Error handling storage permission result: ${e.message}")
                 }
             }
+
+    private val initialPermissionsLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+        }
+
+    private fun maybePromptInitialClonePermissions() {
+        if (isFinishing || isDestroyed) return
+        if (!app.ururu.util.ClonePermissionHelper.shouldPromptInitialPermissions(this)) return
+        val missing = app.ururu.util.ClonePermissionHelper.getMissingClonePermissions(this)
+        if (missing.isEmpty()) return
+        app.ururu.util.ClonePermissionHelper.markInitialPermissionsPrompted(this)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.clone_permissions_dialog_title)
+            .setMessage(R.string.clone_permissions_dialog_message)
+            .setPositiveButton(R.string.clone_permissions_grant_now) { _, _ ->
+                initialPermissionsLauncher.launch(missing.toTypedArray())
+            }
+            .setNegativeButton(R.string.clone_permissions_open_settings) { _, _ ->
+                app.ururu.util.ClonePermissionHelper.openAppPermissionSettings(this)
+            }
+            .setNeutralButton(R.string.cancel, null)
+            .show()
+    }
 
     
     private fun showErrorDialog(message: String) {
@@ -430,7 +459,11 @@ class MainActivity : LoadingActivity() {
     }
 
     internal fun launchClone(packageName: String, userId: Int) {
-        if (launchJob?.isActive == true || mutationJob?.isActive == true || installingClone) return
+        if (installingClone || pendingClone != null) {
+            toast(R.string.clone_in_progress)
+            return
+        }
+        if (launchJob?.isActive == true || mutationJob?.isActive == true) return
         launchJob = lifecycleScope.launch {
             showLoading()
             try {
@@ -550,11 +583,15 @@ class MainActivity : LoadingActivity() {
             val userId = data.getIntExtra("userID", 0)
             pendingClone = CloneRequest(userId, source, data.getBooleanExtra(ListActivity.EXTRA_ADD_SHORTCUT, false))
             updateAddButton()
-            selectSpace(userId)
-            supportFragmentManager.fragments
+            showSpace(userId)
+            val targetFragment = supportFragmentManager.fragments
                 .filterIsInstance<AppsFragment>()
                 .firstOrNull { it.userID == userId && it.isResumed }
-                ?.let(::deliverInstall)
+            if (targetFragment != null) {
+                deliverInstall(targetFragment)
+            } else {
+                showLoading()
+            }
         }
 
     internal fun deliverInstall(fragment: AppsFragment) {
@@ -568,6 +605,7 @@ class MainActivity : LoadingActivity() {
     internal fun onInstallFinished() {
         installingClone = false
         updateAddButton()
+        hideLoading()
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
