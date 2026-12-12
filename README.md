@@ -2,13 +2,15 @@
 
 하나의 안드로이드 기기에서 앱을 여러 공간에 추가하고, 공간마다 별도의 앱 데이터와 계정을 분리해 사용하는 개인용 멀티 공간 앱입니다.
 
-## SC Personal 7.0.10.1205
+## 우르르v2 · ARM64
 
-**[SC Personal APK 다운로드 (ARM64)](https://github.com/gitjoyoung/ururu/releases/download/sc-personal-7.0.10.1205-arm64/SC-Personal-7.0.10.1205-arm64.apk)** · [릴리스 안내](https://github.com/gitjoyoung/ururu/releases/tag/sc-personal-7.0.10.1205-arm64)
+**[우르르v2 APK 다운로드](https://github.com/gitjoyoung/ururu/releases/download/ururu-v2-7.0.10.1205-arm64/Ururu-v2-arm64.apk)** · [릴리스 안내](https://github.com/gitjoyoung/ururu/releases/tag/ururu-v2-7.0.10.1205-arm64)
 
-SC Personal은 광고 로딩을 변경하고 별도 인증서로 서명한 Super Clone 비공식 수정본입니다. 우르르와 별도로 설치됩니다. 원본 Super Clone과 패키지명이 같아 동시에 설치하거나 덮어쓸 수 없습니다. **원본을 삭제하면 복제 데이터도 사라질 수 있습니다.**
+우르르v2는 Super Clone 7.0.10.1205의 광고 로딩을 변경하고 별도 인증서로 서명한 비공식 수정본입니다. 패키지명은 `app.ururu.v2.cloneclient`입니다.
 
-Premium 메뉴와 원본의 외부 통신 기능은 남아 있습니다. Android 17 에뮬레이터에서 시험 앱 실행과 재실행을 확인했습니다. 실제 계정이나 민감한 데이터 없이 테스트하세요.
+**기존 앱을 지울 필요가 없습니다.** 우르르 v4.7.6, Super Clone 또는 SC Personal과 별도로 설치됩니다. 기존 복제 앱과 로그인 정보는 자동으로 이전되지 않습니다. 우르르v2에서 사용할 앱을 새로 복제하세요.
+
+Premium 메뉴와 원본의 외부 통신 기능은 남아 있습니다. Android 17 에뮬레이터에서 시험 앱 복제, 실행, 재실행과 HTTPS 연결을 확인했습니다. 실제 메신저 로그인과 알림은 검증하지 않았습니다.
 
 ## 우르르 다운로드 및 설치
 
