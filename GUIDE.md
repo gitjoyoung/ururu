@@ -4,7 +4,15 @@
 
 ---
 
-## 1. 다운로드 및 설치
+## SC Personal 7.0.10.1205
+
+**[SC Personal APK 다운로드 (ARM64)](https://github.com/gitjoyoung/ururu/releases/download/sc-personal-7.0.10.1205-arm64/SC-Personal-7.0.10.1205-arm64.apk)** · [릴리스 안내](https://github.com/gitjoyoung/ururu/releases/tag/sc-personal-7.0.10.1205-arm64)
+
+SC Personal은 광고 로딩을 변경하고 별도 인증서로 서명한 Super Clone 비공식 수정본입니다. 우르르와 별도로 설치됩니다. 원본 Super Clone과 패키지명이 같아 동시에 설치하거나 덮어쓸 수 없습니다. **원본을 삭제하면 복제 데이터도 사라질 수 있습니다.**
+
+Premium 메뉴와 원본의 외부 통신 기능은 남아 있습니다. Android 17 에뮬레이터에서 시험 앱 실행과 재실행을 확인했습니다. 실제 계정이나 민감한 데이터 없이 테스트하세요.
+
+## 1. 우르르 다운로드 및 설치
 
 > **업데이트 전 확인**  이 저장소의 v4.7.5를 사용 중이라면 기존 앱 위에 설치하세요. v4.7.1 이하이거나 서명이 다르면 업데이트가 거부될 수 있습니다. 우르르를 삭제하면 복제 앱 데이터도 지워지므로 필요한 데이터를 먼저 보관하세요.
 
