@@ -6,7 +6,7 @@
 
 ## 1. 다운로드 및 설치
 
-1. 휴대폰 브라우저에서 [v4.7.2 릴리스 페이지](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.2)를 엽니다. (기존 `v4.7.1` 이하 버전이 설치되어 있다면 삭제 후 설치하세요.)
+1. 휴대폰 브라우저에서 [v4.7.3 릴리스 페이지](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.3)를 엽니다. (기존 `v4.7.1` 이하 버전이 설치되어 있다면 삭제 후 설치하세요.)
 2. **ururu-universal-release.apk** (범용, 권장) 또는 **ururu-arm64-v8a-release.apk** (최신 ARM64 기기용)를 내려받습니다.
 3. 알림창 또는 파일 앱에서 내려받은 `.apk` 파일을 누릅니다.
 4. **"보안상 이 경로를 통해 알 수 없는 앱을 설치할 수 없습니다"** 안내가 나오면 **설정 → 이 출처 허용**을 켠 뒤 설치를 진행합니다.

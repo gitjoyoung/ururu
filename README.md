@@ -6,9 +6,9 @@
 
 안드로이드 기기에서 아래 APK를 내려받아 바로 설치할 수 있습니다.
 
-- **릴리스 페이지**: [v4.7.2 릴리스 바로가기](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.2)
-- **범용 APK (권장, 약 3.2 MB)**: [ururu-universal-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.2/ururu-universal-release.apk)
-- **ARM64 전용 APK (약 3.1 MB)**: [ururu-arm64-v8a-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.2/ururu-arm64-v8a-release.apk)
+- **릴리스 페이지**: [v4.7.3 릴리스 바로가기](https://github.com/gitjoyoung/ururu/releases/tag/v4.7.3)
+- **범용 APK (권장, 약 3.2 MB)**: [ururu-universal-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.3/ururu-universal-release.apk)
+- **ARM64 전용 APK (약 3.1 MB)**: [ururu-arm64-v8a-release.apk 다운로드](https://github.com/gitjoyoung/ururu/releases/download/v4.7.3/ururu-arm64-v8a-release.apk)
 
 ### 빠른 설치 순서
 1. 휴대폰 브라우저에서 위 APK 링크를 눌러 파일을 내려받습니다. (기존 `v4.7.1` 이하 버전이 설치되어 있다면 삭제 후 설치하세요.)
