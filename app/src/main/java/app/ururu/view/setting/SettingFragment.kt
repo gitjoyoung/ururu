@@ -4,15 +4,20 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import top.niunaijun.blackbox.BlackBoxCore
 import app.ururu.R
 import app.ururu.app.AppFreezeManager
 import app.ururu.app.AppManager
 import app.ururu.util.ClonePermissionHelper
+import app.ururu.util.LocalLogCollector
 import app.ururu.util.toast
 import app.ururu.view.gms.GmsManagerActivity
 
@@ -36,6 +41,7 @@ class SettingFragment : PreferenceFragmentCompat() {
 
         initGms()
         initClonePermissions()
+        initExportLogs()
 
         initDarkMode()
 
@@ -179,6 +185,25 @@ class SettingFragment : PreferenceFragmentCompat() {
     override fun onResume() {
         super.onResume()
         updateClonePermissionsSummary()
+    }
+
+    private fun initExportLogs() {
+        val pref = findPreference<Preference>("export_logs") ?: return
+        pref.setOnPreferenceClickListener {
+            val ctx = requireContext()
+            viewLifecycleOwner.lifecycleScope.launch {
+                val file = runCatching {
+                    withContext(Dispatchers.IO) { LocalLogCollector.exportLogFile(ctx) }
+                }.getOrNull()
+                if (file == null) {
+                    toast(R.string.export_logs_failed)
+                    return@launch
+                }
+                toast(getString(R.string.export_logs_saved, file.absolutePath))
+                runCatching { LocalLogCollector.shareLogFile(ctx, file) }
+            }
+            true
+        }
     }
 
     private fun initClonePermissions() {

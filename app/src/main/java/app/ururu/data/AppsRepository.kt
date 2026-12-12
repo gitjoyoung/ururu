@@ -404,10 +404,20 @@ class AppsRepository {
             }
 
             if (!installResult.success) {
+                app.ururu.util.LocalLogCollector.recordEvent(
+                    App.getContext(),
+                    "CloneFail",
+                    "source=$normalizedSource userId=$userId msg=${installResult.msg}"
+                )
                 return InstallOutcome(getString(R.string.install_fail, installResult.msg))
             }
 
             val packageName = installResult.packageName
+            app.ururu.util.LocalLogCollector.recordEvent(
+                App.getContext(),
+                "CloneSuccess",
+                "pkg=$packageName userId=$userId"
+            )
             updateAppSortList(userId, packageName, true)
             scanUser()
 
@@ -427,6 +437,11 @@ class AppsRepository {
             InstallOutcome(getString(R.string.install_success), shortcutApp)
         } catch (e: Exception) {
             Log.e(TAG, "Error installing APK: ${e.message}")
+            app.ururu.util.LocalLogCollector.recordEvent(
+                App.getContext(),
+                "CloneException",
+                "source=$source userId=$userId err=${e.message}"
+            )
             InstallOutcome(getString(R.string.install_fail, e.message.orEmpty()))
         }
     }

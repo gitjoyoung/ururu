@@ -49,6 +49,11 @@
             app:summary="@string/host_signing_fallback_summary"
             app:title="@string/host_signing_fallback_title" />
 
+        <Preference
+            android:key="export_logs"
+            android:summary="@string/export_logs_summary"
+            android:title="@string/export_logs_title" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

@@ -470,9 +470,19 @@ class MainActivity : LoadingActivity() {
                 val launched = withContext(Dispatchers.IO) {
                     BlackBoxCore.get().launchApk(packageName, userId)
                 }
+                app.ururu.util.LocalLogCollector.recordEvent(
+                    this@MainActivity,
+                    "Launch",
+                    "pkg=$packageName userId=$userId launched=$launched"
+                )
                 if (!launched) toast(R.string.start_fail)
             } catch (e: RuntimeException) {
                 Log.w(TAG, "Could not launch $packageName in space $userId", e)
+                app.ururu.util.LocalLogCollector.recordEvent(
+                    this@MainActivity,
+                    "LaunchException",
+                    "pkg=$packageName userId=$userId err=${e.message}"
+                )
                 toast(R.string.start_fail)
             } finally {
                 hideLoading()
