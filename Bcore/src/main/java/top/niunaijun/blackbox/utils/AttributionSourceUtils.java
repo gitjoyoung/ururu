@@ -9,6 +9,10 @@ public class AttributionSourceUtils {
     private static final String TAG = "AttributionSourceUtils";
 
     private static String getAttributionPackageName() {
+        String hostPkg = BlackBoxCore.getHostPkg();
+        if (hostPkg != null && !hostPkg.isEmpty()) {
+            return hostPkg;
+        }
         try {
             String appPackageName = BActivityThread.getAppPackageName();
             if (appPackageName != null && !appPackageName.isEmpty()) {
@@ -16,7 +20,7 @@ public class AttributionSourceUtils {
             }
         } catch (Throwable ignored) {
         }
-        return BlackBoxCore.getHostPkg();
+        return "android";
     }
 
     

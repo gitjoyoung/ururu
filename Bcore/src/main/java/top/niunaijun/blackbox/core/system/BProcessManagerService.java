@@ -107,6 +107,13 @@ public class BProcessManagerService implements ISystemService {
             int i = parseBPid(runningAppProcess.processName);
             usingPs.add(i);
         }
+        synchronized (mPidsSelfLocked) {
+            for (ProcessRecord record : mPidsSelfLocked) {
+                if (record != null) {
+                    usingPs.add(record.bpid);
+                }
+            }
+        }
         for (int i = 0; i < ProxyManifest.FREE_COUNT; i++) {
             if (usingPs.contains(i)) {
                 continue;

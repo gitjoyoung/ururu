@@ -124,16 +124,15 @@ public class ContextCompat {
 
             if (BuildCompat.isS()) {
                 try {
-                    int uid = -1;
-                    try {
-                        uid = BActivityThread.getUid();
-                    } catch (Throwable ignored) {
-                    }
+                    int uid = BlackBoxCore.getHostUid();
                     if (uid <= 0) {
-                        uid = BlackBoxCore.getHostUid();
+                        try {
+                            uid = BActivityThread.getUid();
+                        } catch (Throwable ignored) {
+                        }
                     }
-
-                    fixAttributionSourceState(BRContextImpl.get(context).getAttributionSource(), pkg, uid);
+                    String attrPkg = !TextUtils.isEmpty(hostPkg) ? hostPkg : pkg;
+                    fixAttributionSourceState(BRContextImpl.get(context).getAttributionSource(), attrPkg, uid);
                 } catch (Exception e) {
                     Slog.w(TAG, "Failed to fix attribution source state: " + e.getMessage());
                 }

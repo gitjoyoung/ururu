@@ -9,6 +9,8 @@ import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
 
+import top.niunaijun.blackbox.BlackBoxCore;
+import top.niunaijun.blackbox.utils.AttributionSourceUtils;
 import top.niunaijun.blackbox.utils.MethodParameterUtils;
 import top.niunaijun.blackbox.utils.Slog;
 
@@ -120,12 +122,12 @@ public abstract class ClassInvocationStub implements InvocationHandler, IInjectH
                 return method.invoke(mBase, args);
             } catch (Throwable e) {
                 Throwable cause = e.getCause() != null ? e.getCause() : e;
-                if (cause instanceof SecurityException
-                        && cause.getMessage() != null
-                        && cause.getMessage().contains("does not belong to")) {
+                if (cause instanceof SecurityException && isUidPackageMismatch(cause.getMessage())) {
                     Slog.w(TAG, "Retrying unhooked call with host pkg: "
                             + method.getDeclaringClass().getSimpleName() + "." + method.getName());
                     MethodParameterUtils.replaceAllAppPkg(args);
+                    replaceKnownExternalPackagesWithHost(args);
+                    AttributionSourceUtils.fixAttributionSourceInArgs(args);
                     try {
                         return method.invoke(mBase, args);
                     } catch (Throwable retryEx) {
@@ -143,5 +145,32 @@ public abstract class ClassInvocationStub implements InvocationHandler, IInjectH
         result = methodHook.hook(mBase, method, args);
         result = methodHook.afterHook(result);
         return result;
+    }
+
+    private static boolean isUidPackageMismatch(String msg) {
+        if (msg == null) {
+            return false;
+        }
+        return msg.contains("does not belong to")
+                || msg.contains("does not own package")
+                || msg.contains("doesn't match source uid");
+    }
+
+    private static void replaceKnownExternalPackagesWithHost(Object[] args) {
+        if (args == null) {
+            return;
+        }
+        String hostPkg = BlackBoxCore.getHostPkg();
+        if (hostPkg == null) {
+            return;
+        }
+        for (int i = 0; i < args.length; i++) {
+            if (args[i] instanceof String) {
+                String s = (String) args[i];
+                if ("com.android.vending".equals(s) || "com.google.android.gms".equals(s)) {
+                    args[i] = hostPkg;
+                }
+            }
+        }
     }
 }
