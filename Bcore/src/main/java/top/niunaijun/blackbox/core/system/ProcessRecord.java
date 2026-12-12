@@ -2,7 +2,6 @@ package top.niunaijun.blackbox.core.system;
 
 import android.content.pm.ApplicationInfo;
 import android.os.Binder;
-import android.os.ConditionVariable;
 import android.os.IInterface;
 import android.os.Process;
 
@@ -24,7 +23,6 @@ public class ProcessRecord extends Binder {
     public int callingBUid;
     public int userId;
 
-    public ConditionVariable initLock = new ConditionVariable();
 
     public ProcessRecord(ApplicationInfo info, String processName) {
         this.info = info;

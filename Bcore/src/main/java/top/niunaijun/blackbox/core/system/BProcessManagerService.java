@@ -13,7 +13,8 @@ import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -38,8 +39,8 @@ public class BProcessManagerService implements ISystemService {
     public static final String TAG = "BProcessManager";
 
     public static BProcessManagerService sBProcessManagerService = new BProcessManagerService();
-    private final Map<Integer, Map<String, ProcessRecord>> mProcessMap = new HashMap<>();
-    private final List<ProcessRecord> mPidsSelfLocked = new ArrayList<>();
+    private final Map<Integer, Map<String, ProcessRecord>> mProcessMap = new ConcurrentHashMap<>();
+    private final List<ProcessRecord> mPidsSelfLocked = new CopyOnWriteArrayList<>();
     private final Object mProcessLock = new Object();
 
     public static BProcessManagerService get() {
@@ -51,23 +52,23 @@ public class BProcessManagerService implements ISystemService {
         if (info == null)
             return null;
         ProcessRecord app;
-        int buid = BUserHandle.getUid(userId, BPackageManagerService.get().getAppId(packageName));
+        int appId = BPackageManagerService.get().getAppId(packageName);
+        if (appId < 0) return null;
+        int buid = BUserHandle.getUid(userId, appId);
         synchronized (mProcessLock) {
             Map<String, ProcessRecord> bProcess = mProcessMap.get(buid);
-
-            if (bProcess == null) {
-                bProcess = new HashMap<>();
+            if (bProcess == null) bProcess = new ConcurrentHashMap<>();
+            // Initialization is serialized by mProcessLock. Never wait on a failed record.
+            ProcessRecord existing = bProcess.get(processName);
+            if (existing != null) {
+                if (existing.bActivityThread != null && existing.bActivityThread.asBinder().isBinderAlive()) {
+                    if (bpid == -1 || existing.bpid == bpid) return existing;
+                    Slog.w(TAG, "Conflicting process slot for " + processName);
+                    return null;
+                }
+                discardLocked(existing);
             }
             if (bpid == -1) {
-                app = bProcess.get(processName);
-                if (app != null) {
-                    if (app.initLock != null) {
-                        app.initLock.block();
-                    }
-                    if (app.bActivityThread != null) {
-                        return app;
-                    }
-                }
                 bpid = getUsingBPidL();
                 Slog.d(TAG, "init bUid = " + buid + ", bPid = " + bpid);
             }
@@ -77,7 +78,7 @@ public class BProcessManagerService implements ISystemService {
             app = new ProcessRecord(info, processName);
             app.uid = Process.myUid();
             app.bpid = bpid;
-            app.buid = BPackageManagerService.get().getAppId(packageName);
+            app.buid = appId; // Guest-facing app ID, distinct from the per-space map key.
             app.callingBUid = getBUidByPidOrPackageName(callingPid, packageName);
             app.userId = userId;
 
@@ -87,13 +88,16 @@ public class BProcessManagerService implements ISystemService {
             synchronized (mProcessMap) {
                 mProcessMap.put(buid, bProcess);
             }
-            if (!initAppProcessL(app)) {
-                
-                bProcess.remove(processName);
-                mPidsSelfLocked.remove(app);
-                app = null;
-            } else {
+            boolean initialized = false;
+            try {
+                initialized = initAppProcessL(app);
+                if (!initialized) {
+                    Slog.w(TAG, "Process init failed: " + processName + " user=" + userId);
+                    return null;
+                }
                 app.pid = getPid(BlackBoxCore.getContext(), ProxyManifest.getProcessName(app.bpid));
+            } finally {
+                if (!initialized) discardLocked(app);
             }
         }
         return app;
@@ -159,21 +163,21 @@ public class BProcessManagerService implements ISystemService {
         Bundle bundle = new Bundle();
         bundle.putParcelable(AppConfig.KEY, appConfig);
         Bundle init = ProviderCall.callSafely(record.getProviderAuthority(), "_Black_|_init_process_", null, bundle);
+        if (init == null) return false;
         IBinder appThread = BundleCompat.getBinder(init, "_Black_|_client_");
         if (appThread == null || !appThread.isBinderAlive()) {
             return false;
         }
-        attachClientL(record, appThread);
+        if (!attachClientL(record, appThread)) return false;
 
         createProc(record);
         return true;
     }
 
-    private void attachClientL(final ProcessRecord app, final IBinder appThread) {
+    private boolean attachClientL(final ProcessRecord app, final IBinder appThread) {
         IBActivityThread activityThread = IBActivityThread.Stub.asInterface(appThread);
         if (activityThread == null) {
-            app.kill();
-            return;
+            return false;
         }
         try {
             appThread.linkToDeath(new IBinder.DeathRecipient() {
@@ -184,31 +188,31 @@ public class BProcessManagerService implements ISystemService {
                     onProcessDie(app);
                 }
             }, 0);
-        } catch (RemoteException e) {
-            e.printStackTrace();
-        }
-        app.bActivityThread = activityThread;
-        try {
             app.appThread = ApplicationThreadCompat.asInterface(activityThread.getActivityThread());
         } catch (RemoteException e) {
-            e.printStackTrace();
+            Log.w(TAG, "Client disconnected during initialization", e);
+            return false;
         }
-        app.initLock.open();
+        if (app.appThread == null || !appThread.isBinderAlive()) return false;
+        app.bActivityThread = activityThread;
+        return true;
+    }
+
+    // Caller holds mProcessLock. A delayed death callback must not remove a replacement.
+    private boolean discardLocked(ProcessRecord record) {
+        int key = BUserHandle.getUid(record.userId, record.buid);
+        Map<String, ProcessRecord> processes = mProcessMap.get(key);
+        if (processes == null || processes.get(record.processName) != record) return false;
+        processes.remove(record.processName);
+        if (processes.isEmpty()) mProcessMap.remove(key);
+        mPidsSelfLocked.remove(record);
+        removeProc(record);
+        return true;
     }
 
     public void onProcessDie(ProcessRecord record) {
         synchronized (mProcessLock) {
-            record.kill();
-            Map<String, ProcessRecord> process = mProcessMap.get(record.buid);
-            if (process != null) {
-                process.remove(record.processName);
-                if (process.isEmpty()) {
-                    mProcessMap.remove(record.buid);
-                }
-            }
-            mPidsSelfLocked.remove(record);
-
-            removeProc(record);
+            if (!discardLocked(record)) return;
             BNotificationManagerService.get().deletePackageNotification(record.getPackageName(), record.userId);
         }
     }
@@ -226,19 +230,9 @@ public class BProcessManagerService implements ISystemService {
 
     public void killAllByPackageName(String packageName) {
         synchronized (mProcessLock) {
-            synchronized (mPidsSelfLocked) {
-                List<ProcessRecord> tmp = new ArrayList<>(mPidsSelfLocked);
-                int appId = BPackageManagerService.get().getAppId(packageName);
-                for (ProcessRecord processRecord : mPidsSelfLocked) {
-                    int appId1 = BUserHandle.getAppId(processRecord.buid);
-                    if (appId == appId1) {
-                        mProcessMap.remove(processRecord.buid);
-                        tmp.remove(processRecord);
-                        processRecord.kill();
-                    }
-                }
-                mPidsSelfLocked.clear();
-                mPidsSelfLocked.addAll(tmp);
+            int appId = BPackageManagerService.get().getAppId(packageName);
+            for (ProcessRecord record : mPidsSelfLocked) {
+                if (appId == record.buid && discardLocked(record)) record.kill();
             }
         }
     }
@@ -249,11 +243,9 @@ public class BProcessManagerService implements ISystemService {
             Map<String, ProcessRecord> process = mProcessMap.get(buid);
             if (process == null)
                 return;
-            for (ProcessRecord value : process.values()) {
-                value.kill();
-                mPidsSelfLocked.remove(value);
+            for (ProcessRecord value : new ArrayList<>(process.values())) {
+                if (discardLocked(value)) value.kill();
             }
-            mProcessMap.remove(buid);
         }
     }
 
