@@ -159,6 +159,9 @@
     <string name="export_logs_title">진단 로그 내보내기</string>
     <string name="export_logs_summary">복제·실행 오류 확인용 로그 파일을 저장하고 공유합니다</string>
     <string name="export_logs_saved">로그 저장됨: %1$s</string>
+    <string name="export_logs_copy">로그 복사</string>
+    <string name="export_logs_copied">클립보드에 복사되었습니다</string>
+    <string name="export_logs_share">파일 공유</string>
     <string name="export_logs_failed">로그 내보내기에 실패했습니다</string>
     <string name="state_empty">비어 있음</string>
 </resources>

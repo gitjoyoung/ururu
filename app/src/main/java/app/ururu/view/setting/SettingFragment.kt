@@ -192,15 +192,26 @@ class SettingFragment : PreferenceFragmentCompat() {
         pref.setOnPreferenceClickListener {
             val ctx = requireContext()
             viewLifecycleOwner.lifecycleScope.launch {
-                val file = runCatching {
+                val exported = runCatching {
                     withContext(Dispatchers.IO) { LocalLogCollector.exportLogFile(ctx) }
                 }.getOrNull()
-                if (file == null) {
+                if (exported == null) {
                     toast(R.string.export_logs_failed)
                     return@launch
                 }
-                toast(getString(R.string.export_logs_saved, file.absolutePath))
-                runCatching { LocalLogCollector.shareLogFile(ctx, file) }
+                toast(getString(R.string.export_logs_saved, exported.displayPath))
+                AlertDialog.Builder(ctx)
+                    .setTitle(R.string.export_logs_title)
+                    .setMessage(getString(R.string.export_logs_saved, exported.displayPath))
+                    .setPositiveButton(R.string.export_logs_copy) { _, _ ->
+                        LocalLogCollector.copyLogToClipboard(ctx, exported)
+                        toast(R.string.export_logs_copied)
+                    }
+                    .setNegativeButton(R.string.export_logs_share) { _, _ ->
+                        runCatching { LocalLogCollector.shareLogFile(ctx, exported) }
+                    }
+                    .setNeutralButton(R.string.cancel, null)
+                    .show()
             }
             true
         }
