@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.png binary
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+*.jar binary
+*.webp binary

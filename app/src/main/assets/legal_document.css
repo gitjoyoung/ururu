@@ -1,0 +1,16 @@
+body {
+    margin: 0;
+    padding: 20px 24px 32px;
+    color: #17203a;
+    background: white;
+    font: 400 16px/1.56 Roboto, sans-serif;
+    overflow-wrap: break-word;
+}
+.p + .p, .h { margin-top: 24px; }
+.p:first-of-type .h, .p .h:first-child { margin-top: 0; }
+
+.sc-dark { color-scheme: dark; }
+.sc-dark body {
+    color: #e5e8f3;
+    background: #1b1f2a;
+}

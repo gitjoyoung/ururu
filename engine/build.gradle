@@ -1,0 +1,14 @@
+plugins { id 'base' }
+
+def compiler = rootProject.file(System.getenv('APKEDITOR_JAR') ?: 'tools/APKEditor.jar')
+tasks.register('compileEngine', Exec) {
+    workingDir rootDir
+    inputs.dir('src/main')
+    inputs.files('../app/src/main/AndroidManifest.xml', '../tools/engine.sh', compiler)
+    inputs.dir('../app/src/main/res')
+    inputs.dir('../app/src/main/assets')
+    outputs.file(layout.buildDirectory.file('engine.zip'))
+    environment 'APKEDITOR_JAR', compiler.absolutePath
+    commandLine 'bash', 'tools/engine.sh'
+}
+tasks.named('assemble') { dependsOn 'compileEngine' }

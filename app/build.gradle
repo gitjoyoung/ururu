@@ -1,0 +1,10 @@
+plugins { id 'base' }
+
+['Unsigned', 'Release'].each { mode ->
+    tasks.register("assemble$mode", Exec) {
+        dependsOn ':engine:compileEngine'
+        workingDir rootDir
+        commandLine 'bash', 'tools/package.sh', mode
+    }
+}
+tasks.named('assemble') { dependsOn 'assembleUnsigned' }
